@@ -1,0 +1,23 @@
+name: Home links check
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  viewer-links:
+    name: Viewer game paths
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check home links to the game viewer
+        run: bash scripts/check-viewer-links.sh
