@@ -24,3 +24,6 @@ jobs:
 
       - name: Check ruffle script tags have defer
         run: bash scripts/check-ruffle-defer.sh
+
+      - name: Check nginx sends relative redirects
+        run: bash scripts/check-nginx-redirect.sh
