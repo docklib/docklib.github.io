@@ -11,8 +11,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # SAFE gate (fleet, rus 12-18): a push or a manual run deploys only the merge of a PR with the label safe-to-deploy
+  # and a comment "safe-to-deploy: <PR head sha>", or a commit that exactly restores the tree of the deploy before the
+  # last one, when that deploy had SAFE. It fails closed. Rules and cases: .github/safe-gate.cjs and
+  # .github/safe-gate.node-test.cjs (node --test). A push runs the workflow file of the pushed commit, so
+  # reverting this job removes it.
+  safe-gate:
+    name: SAFE gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - name: Checkout the gate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Check SAFE
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: await require('./.github/safe-gate.cjs').run({ github, context, core })
+
+
   deploy:
     name: Kamal Deploy
+    needs: safe-gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
